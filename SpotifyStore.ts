@@ -426,7 +426,8 @@ export const SpotifyStore = proxyLazyWebpack(() => {
 
         /** Tracks of a playlist, or of Liked Songs when given the pseudo-playlist id. */
         async getPlaylistTracks(playlistId: string, max = 100): Promise<SearchTrack[]> {
-            const route = playlistId === LIKED_SONGS_ID ? "/me/tracks" : `/playlists/${playlistId}/tracks`;
+            const isLikedSongs = playlistId === LIKED_SONGS_ID;
+            const route = isLikedSongs ? "/me/tracks" : `/playlists/${playlistId}/items`;
             const tracks: SearchTrack[] = [];
             let offset = 0;
 
@@ -437,7 +438,7 @@ export const SpotifyStore = proxyLazyWebpack(() => {
                 });
 
                 const items = (page?.items ?? [])
-                    .map((item: any) => item?.track)
+                    .map((item: any) => isLikedSongs ? item?.track : item?.item ?? item?.track)
                     .filter((track: any) => track?.uri && track.type !== "episode");
 
                 tracks.push(...items);
