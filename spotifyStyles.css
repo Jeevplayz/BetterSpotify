@@ -1510,6 +1510,35 @@
   gap: 10px;
 }
 
+.vc-spotify-lyrics-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 20px;
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr 1fr;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+
+.vc-spotify-lyrics-search .vc-spotify-search-submit {
+  height: 34px;
+}
+
+.vc-spotify-lyrics-now-playing {
+  min-width: 118px;
+  height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.vc-spotify-lyrics-now-playing:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .vc-spotify-lyrics-track {
   margin: 0 20px;
   padding-bottom: 8px;

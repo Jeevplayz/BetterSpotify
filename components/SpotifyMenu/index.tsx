@@ -148,37 +148,32 @@ function SpotifyMenuModal({ transitionState, onClose }: ModalProps) {
                 </div>
 
                 <div className="vc-spotify-search-body">
-                    {!conn.connected ? (
-                        <ConnectPanel conn={conn} />
+                    <div className="vc-spotify-menu-tabs" role="tablist">
+                        {TABS.map(({ id, label }) => (
+                            <button
+                                key={id}
+                                type="button"
+                                role="tab"
+                                aria-selected={tab === id}
+                                className={classes("vc-spotify-menu-tab", tab === id && "is-active")}
+                                onClick={() => selectTab(id)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {openPlaylist ? (
+                        <PlaylistDetail playlist={openPlaylist} onBack={() => setOpenPlaylist(null)} />
+                    ) : openArtist ? (
+                        <ArtistDetail artist={openArtist} onBack={() => setOpenArtist(null)} />
                     ) : (
                         <>
-                            <div className="vc-spotify-menu-tabs" role="tablist">
-                                {TABS.map(({ id, label }) => (
-                                    <button
-                                        key={id}
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={tab === id}
-                                        className={classes("vc-spotify-menu-tab", tab === id && "is-active")}
-                                        onClick={() => selectTab(id)}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {openPlaylist ? (
-                                <PlaylistDetail playlist={openPlaylist} onBack={() => setOpenPlaylist(null)} />
-                            ) : openArtist ? (
-                                <ArtistDetail artist={openArtist} onBack={() => setOpenArtist(null)} />
-                            ) : (
-                                <>
-                                    {tab === "library" && <LibraryTab onOpenPlaylist={setOpenPlaylist} />}
-                                    {tab === "artists" && <ArtistsTab onOpenArtist={setOpenArtist} />}
-                                    {tab === "search" && <SearchTab onOpenPlaylist={setOpenPlaylist} onOpenArtist={setOpenArtist} />}
-                                    {tab === "lyrics" && <LyricsTab />}
-                                </>
-                            )}
+                            {!conn.connected && tab !== "lyrics" && <ConnectPanel conn={conn} />}
+                            {conn.connected && tab === "library" && <LibraryTab onOpenPlaylist={setOpenPlaylist} />}
+                            {conn.connected && tab === "artists" && <ArtistsTab onOpenArtist={setOpenArtist} />}
+                            {conn.connected && tab === "search" && <SearchTab onOpenPlaylist={setOpenPlaylist} onOpenArtist={setOpenArtist} />}
+                            {tab === "lyrics" && <LyricsTab />}
                         </>
                     )}
 

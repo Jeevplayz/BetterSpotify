@@ -5,9 +5,9 @@
 
 import { classNameFactory } from "@api/Styles";
 import { classes } from "@utils/misc";
-import { React, useEffect, useState, useStateFromStores } from "@webpack/common";
+import { React, TextInput, useEffect, useState, useStateFromStores } from "@webpack/common";
 
-import { fetchLyrics, LyricsLine, LyricsResult } from "../../lib/lyrics";
+import { fetchLyrics, LookupTrack, LyricsLine, LyricsResult } from "../../lib/lyrics";
 import { SpotifyStore } from "../../SpotifyStore";
 import { LyricsLineText } from "../LyricsLineText";
 import { useAsyncResource } from "./hooks";
@@ -47,18 +47,24 @@ function findActiveIndex(lines: LyricsLine[] | null, position: number): number {
 export function LyricsTab() {
     const track = useStateFromStores([SpotifyStore], () => SpotifyStore.track);
     const isPlaying = useStateFromStores([SpotifyStore], () => SpotifyStore.isPlaying);
+    const [songName, setSongName] = useState("");
+    const [artistName, setArtistName] = useState("");
+    const [manualTrack, setManualTrack] = useState<LookupTrack | null>(null);
+    const activeTrack: LookupTrack | null = manualTrack ?? track;
+    const activeArtistNames = activeTrack?.artists.map(artist => artist.name).join(", ") ?? "";
 
     const lyrics = useAsyncResource<LyricsResult>(
-        () => (track ? fetchLyrics(track) : Promise.resolve(EMPTY_LYRICS)),
+        () => (activeTrack ? fetchLyrics(activeTrack) : Promise.resolve(EMPTY_LYRICS)),
         EMPTY_LYRICS,
-        [track?.id, track?.name],
+        [activeTrack?.name, activeArtistNames, activeTrack?.album?.name, activeTrack?.duration],
         "Failed to load lyrics:",
-        Boolean(track)
+        Boolean(activeTrack)
     );
 
     const hasSynced = Boolean(lyrics.data.synced?.length);
     const hasWordSync = Boolean(lyrics.data.synced?.some(line => line.words?.length));
-    const position = useLivePosition(hasSynced, isPlaying, hasWordSync);
+    const livePosition = useLivePosition(hasSynced && !manualTrack, isPlaying && !manualTrack, hasWordSync);
+    const position = manualTrack ? 0 : livePosition;
     const activeIndex = findActiveIndex(lyrics.data.synced, position);
 
     const activeLineRef = React.useRef<HTMLDivElement | null>(null);
@@ -68,19 +74,43 @@ export function LyricsTab() {
         activeLineRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     }, [activeIndex]);
 
-    if (!track) {
-        return <StatusMessage>Play something on Spotify to see its lyrics.</StatusMessage>;
-    }
-
-    const artistNames = track.artists.map((a: any) => a.name).join(", ");
+    const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const name = songName.trim();
+        if (!name) return;
+        const artist = artistName.trim();
+        setManualTrack({ name, duration: 0, artists: artist ? [{ name: artist }] : [] });
+    };
 
     return (
         <div className={cl("lyrics-tab")}>
-            <div className={cl("lyrics-track")}>
-                <div className={cl("lyrics-track-name")} title={track.name}>{track.name}</div>
-                {artistNames && <div className={cl("lyrics-track-artist")}>{artistNames}</div>}
-            </div>
+            <form className={cl("lyrics-search")} onSubmit={submitSearch}>
+                <TextInput value={songName} placeholder="Song title" onChange={value => setSongName(value)} />
+                <TextInput value={artistName} placeholder="Artist (optional)" onChange={value => setArtistName(value)} />
+                <button type="submit" className="vc-spotify-search-submit" disabled={!songName.trim()}>Find Lyrics</button>
+                {manualTrack && <button
+                    type="button"
+                    className={classes("vc-spotify-search-submit", cl("lyrics-now-playing"))}
+                    onClick={() => {
+                        setManualTrack(null);
+                        setSongName("");
+                        setArtistName("");
+                    }}
+                    disabled={!track}
+                    title={track ? "Return to the currently playing track's lyrics" : "No currently playing Spotify track is available"}
+                >Return to Now Playing</button>}
+            </form>
 
+            {activeTrack && <div className={cl("lyrics-track")}>
+                <div className={cl("lyrics-track-name")} title={activeTrack.name}>{activeTrack.name}</div>
+                {activeArtistNames && <div className={cl("lyrics-track-artist")}>{activeArtistNames}</div>}
+            </div>}
+
+            {!activeTrack && !lyrics.loading && !lyrics.error && (
+                <StatusMessage>Search by song title to find lyrics. Spotify connection and Premium are not required.</StatusMessage>
+            )}
+
+            {activeTrack && <>
             <div className={cl("lyrics-body")}>
                 {lyrics.loading && <LoadingMessage label="Loading lyrics..." />}
 
@@ -120,9 +150,10 @@ export function LyricsTab() {
                 )}
             </div>
 
-            {hasSynced && !isPlaying && (
+            {hasSynced && !isPlaying && !manualTrack && (
                 <div className={cl("lyrics-paused-hint")}>Playback is paused — lyrics won't advance.</div>
             )}
+            </>}
         </div>
     );
 }

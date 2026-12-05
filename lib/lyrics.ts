@@ -112,12 +112,9 @@ function toResult(data: any): LyricsResult {
  * when the artist we send is the one lrclib has the track credited under.
  */
 async function getExactFor(track: LookupTrack, artistName: string): Promise<LyricsResult | null> {
-    const params = new URLSearchParams({
-        artist_name: artistName,
-        track_name: track.name,
-        album_name: track.album?.name ?? "",
-        duration: String(Math.round((track.duration ?? 0) / 1000))
-    });
+    const params = new URLSearchParams({ artist_name: artistName, track_name: track.name });
+    if (track.album?.name) params.set("album_name", track.album.name);
+    if ((track.duration ?? 0) > 0) params.set("duration", String(Math.round(track.duration / 1000)));
 
     const response = await requestLyrics(`${LRCLIB_ROOT}/get?${params.toString()}`);
 
@@ -150,7 +147,7 @@ function pickBestMatch(results: any[], artistNames: string[], durationSec: numbe
             artistMatch: artistsOverlap(r.artistName, artistNames),
             wordSynced: parsedLyrics.some(line => line.words?.length),
             synced: parsedLyrics.length > 0,
-            durationDiff: Math.abs((r.duration ?? 0) - durationSec)
+            durationDiff: durationSec > 0 ? Math.abs((r.duration ?? 0) - durationSec) : 0
         };
     });
 
@@ -163,7 +160,7 @@ function pickBestMatch(results: any[], artistNames: string[], durationSec: numbe
 
     const best = scored[0];
     // no artist match and durations way off -> probably a different song with the same title
-    if (!best.artistMatch && best.durationDiff > 3) return null;
+    if (!best.artistMatch && durationSec > 0 && best.durationDiff > 3) return null;
 
     return best.r;
 }
@@ -227,7 +224,7 @@ async function searchSyncedLyrics(track: LookupTrack): Promise<LyricsResult | nu
 
 /** Fetches lyrics for a track, preferring an exact match and falling back to fuzzy search. */
 async function fetchLyricsUncached(track: LookupTrack): Promise<LyricsResult> {
-    if (!track?.name || !track.artists?.length) return EMPTY_RESULT;
+    if (!track?.name) return EMPTY_RESULT;
 
     let syncedFallback: LyricsResult | null = null;
     let plainFallback: LyricsResult | null = null;
@@ -255,7 +252,7 @@ async function fetchLyricsUncached(track: LookupTrack): Promise<LyricsResult> {
 
 /** Shares in-flight lookups between the mini-player and lyrics tab, then briefly reuses the result. */
 export function fetchLyrics(track: LookupTrack): Promise<LyricsResult> {
-    if (!track?.name || !track.artists?.length) return Promise.resolve(EMPTY_RESULT);
+    if (!track?.name) return Promise.resolve(EMPTY_RESULT);
 
     const key = JSON.stringify([
         track.name.trim().toLowerCase(),
