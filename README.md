@@ -5,6 +5,33 @@
 BetterSpotify adds a compact Spotify player above Discord's account panel, with playback controls, playlist browsing, artist library, music search, and lyrics — so you can manage your music without leaving Discord.
 
 ## Features
+## Screenshots
+
+### Mini Player
+
+<p align="center">
+  <img src="docs/images/mini-player.webp" alt="BetterSpotify Mini Player" width="500">
+</p>
+
+### Spotify Menu
+
+<p align="center">
+  <img src="docs/images/playlists.webp" alt="Playlist Library" width="48%">
+  <img src="docs/images/artists.webp" alt="Followed Artists" width="48%">
+</p>
+
+### Music Search
+
+<p align="center">
+  <img src="docs/images/search.webp" alt="Spotify Search" width="48%">
+  <img src="docs/images/search-results.webp" alt="Search Results" width="48%">
+</p>
+
+### Lyrics
+
+<p align="center">
+  <img src="docs/images/lyrics.webp" alt="Synced Lyrics Interface" width="85%">
+</p>
 
 ### Mini Player
 - Displays the currently playing track, artist, and album artwork.
