@@ -7,31 +7,57 @@ BetterSpotify adds a compact Spotify player above Discord's account panel, with 
 ## Features
 ## Screenshots
 
+<div align="center">
+
 ### Mini Player
 
-<p align="center">
-  <img src="docs/images/mini-player.webp" alt="BetterSpotify Mini Player" width="500">
-</p>
+<img src="docs/images/mini-player.webp" width="65%" alt="BetterSpotify Mini Player">
+
+</div>
 
 ### Spotify Menu
 
-<p align="center">
-  <img src="docs/images/playlists.webp" alt="Playlist Library" width="48%">
-  <img src="docs/images/artists.webp" alt="Followed Artists" width="48%">
-</p>
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="docs/images/playlists.webp" width="100%" alt="Your Playlists">
+
+**Your Playlists**
+</td>
+<td width="50%" align="center">
+<img src="docs/images/artists.webp" width="100%" alt="Your Artists">
+
+**Your Artists**
+</td>
+</tr>
+</table>
 
 ### Music Search
 
-<p align="center">
-  <img src="docs/images/search.webp" alt="Spotify Search" width="48%">
-  <img src="docs/images/search-results.webp" alt="Search Results" width="48%">
-</p>
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="docs/images/search.webp" width="100%" alt="Music Search">
+
+**Search**
+</td>
+<td width="50%" align="center">
+<img src="docs/images/search-results.webp" width="100%" alt="Search Results">
+
+**Search Results**
+</td>
+</tr>
+</table>
+
+<div align="center">
 
 ### Lyrics
 
-<p align="center">
-  <img src="docs/images/lyrics.webp" alt="Synced Lyrics Interface" width="85%">
-</p>
+<img src="docs/images/lyrics.webp" width="80%" alt="BetterSpotify Lyrics">
+
+*Synced and plain lyrics with current-line highlighting.*
+
+</div>
 
 ### Mini Player
 - Displays the currently playing track, artist, and album artwork.
