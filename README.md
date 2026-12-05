@@ -53,7 +53,7 @@ BetterSpotify adds a compact Spotify player above Discord's account panel, with 
 
 ### Lyrics
 
-<img src="docs/images/lyrics.webp" width="80%" height="60%" alt="BetterSpotify Lyrics">
+<img src="docs/images/lyrics.webp" width="80%" height="40%" alt="BetterSpotify Lyrics">
 
 *Synced and plain lyrics with current-line highlighting.*
 
